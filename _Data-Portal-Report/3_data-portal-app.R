@@ -217,12 +217,12 @@ server <- function(input, output) {
     output$resources_plot <- renderPlot( 
         ggplot(df_resources_format %>% 
                    filter(resource_type == 'CSV') %>% 
-                   # mutate(resource_last_update_within = str_pad(resource_last_update_within, 15, 'right')) %>% # increases spacing of legend
-                   mutate(resource_last_update_within = fct_reorder(resource_last_update_within, 
-                                                                    as.Date(resource_last_update)))) +
-            geom_bar(mapping = aes(y = resource_last_update_within,
+                   # mutate(resource_data_last_updated_within = str_pad(resource_data_last_updated_within, 15, 'right')) %>% # increases spacing of legend
+                   mutate(resource_data_last_updated_within = fct_reorder(resource_data_last_updated_within, 
+                                                                    as.Date(resource_data_last_updated)))) +
+            geom_bar(mapping = aes(y = resource_data_last_updated_within,
                                    # y = resource_type, 
-                                   fill = resource_last_update_within)) +
+                                   fill = resource_data_last_updated_within)) +
             theme_minimal() +
             # xlab('Number of CSV Resources') +
             scale_x_continuous(name = 'Number of CSV Resources', 
@@ -258,11 +258,11 @@ server <- function(input, output) {
         ggplotly(
             ggplot(data = df_resources_format %>%
                        filter(resource_type == 'CSV') %>%
-                       mutate(resource_last_update_within = fct_reorder(resource_last_update_within,
-                                                                        as.Date(resource_last_update)))) +
+                       mutate(resource_data_last_updated_within = fct_reorder(resource_data_last_updated_within,
+                                                                        as.Date(resource_data_last_updated)))) +
                 geom_bar(mapping = aes(#y = resource_type,
-                    y = resource_last_update_within,
-                    fill = resource_last_update_within)) +
+                    y = resource_data_last_updated_within,
+                    fill = resource_data_last_updated_within)) +
                 theme_minimal() +
                 # xlab('Number of CSV Resources') +
                 scale_x_continuous(name = 'Number of CSV Resources',

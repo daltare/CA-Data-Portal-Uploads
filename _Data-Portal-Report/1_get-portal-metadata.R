@@ -100,7 +100,9 @@ df_resources <- df_resources$resources
 
 ## convert to single data frame ----
 df_resources <- df_resources %>% 
-    map(.f = ~ .x %>% mutate_all(as.character)) %>% 
+    map(.f = ~ .x %>% 
+            select(-any_of('dpp_spatial_extent')) %>% 
+            mutate_all(as.character)) %>%
     map_df(~.x) %>% 
     # type_convert() %>% 
     {.}
@@ -109,14 +111,17 @@ df_resources <- df_resources %>%
 df_resources_format <- df_resources %>% 
     select('resource_name' = name,
            'resource_type' = format,
-           'resource_last_update' = last_modified,
+           'resource_data_last_updated' = last_modified,
+           'resource_metadata_last_updated' = metadata_modified,
            'resource_created' = created, 
            'resource_download_url' = url,
            'resource_filename' = url, # modified below
            'resouce_description' = description, 
            datastore_active,
-           datastore_contains_all_records_of_source_file,
+           'data_dict_populated' = is_data_dict_populated,
+           # datastore_contains_all_records_of_source_file,
            # position, # ?keep
+           total_record_count,
            size, # ?what units?
            # ignore_hash,
            'resource_id' = id,
@@ -127,33 +132,33 @@ df_resources_format <- df_resources %>%
                with_tz(tzone = 'America/Los_Angeles') %>% 
                # as.character() %>% 
                {.}) %>% 
-    mutate(resource_last_update = resource_last_update %>% 
+    mutate(resource_data_last_updated = resource_data_last_updated %>% 
                ymd_hms() %>% 
                with_tz(tzone = 'America/Los_Angeles') %>% 
                # as.character() %>% 
                {.}) %>% 
-    mutate(resource_last_update = case_when(
-        is.na(resource_last_update) ~ min(resource_created, na.rm = TRUE),
-        TRUE ~ resource_last_update)) %>% 
-    mutate(resource_last_update_within = case_when(
-        resource_last_update >= today() - 1 ~ '1 Day', # for last 24 hours: resource_last_update >= now() - 60*60*24, 
-        resource_last_update >= today() - 7 ~ '2 Days to 1 Week',
-        resource_last_update >= add_with_rollback(today(), months(-1)) ~ '1 Week to 1 Month',
-        resource_last_update >= add_with_rollback(today(), months(-3)) ~ '1 to 3 Months',
-        resource_last_update >= add_with_rollback(today(), months(-6)) ~ '3 to 6 Months',
-        resource_last_update >= add_with_rollback(today(), months(-12)) ~ '6 Months to 1 Year',
-        resource_last_update < add_with_rollback(today(), months(-12)) ~ '> 1 Year')) %>%
-    relocate(resource_last_update_within, 
-             .after = resource_last_update) %>% 
+    mutate(resource_data_last_updated = case_when(
+        is.na(resource_data_last_updated) ~ min(resource_created, na.rm = TRUE),
+        TRUE ~ resource_data_last_updated)) %>% 
+    mutate(resource_data_last_updated_within = case_when(
+        resource_data_last_updated >= today() - 1 ~ '1 Day', # for last 24 hours: resource_last_update >= now() - 60*60*24, 
+        resource_data_last_updated >= today() - 7 ~ '2 Days to 1 Week',
+        resource_data_last_updated >= add_with_rollback(today(), months(-1)) ~ '1 Week to 1 Month',
+        resource_data_last_updated >= add_with_rollback(today(), months(-3)) ~ '1 to 3 Months',
+        resource_data_last_updated >= add_with_rollback(today(), months(-6)) ~ '3 to 6 Months',
+        resource_data_last_updated >= add_with_rollback(today(), months(-12)) ~ '6 Months to 1 Year',
+        resource_data_last_updated < add_with_rollback(today(), months(-12)) ~ '> 1 Year')) %>%
+    relocate(resource_data_last_updated_within, 
+             .after = resource_data_last_updated) %>% 
     mutate(resource_filename = basename(resource_filename)) %>% 
-    mutate(datastore_contains_all_records_of_source_file = case_when(
-        tolower(datastore_active) == 'false' ~ NA_character_,
-        tolower(datastore_active) == 'true' & tolower(datastore_contains_all_records_of_source_file) == 'true' ~ 'TRUE',
-        tolower(datastore_active) == 'true' & tolower(datastore_contains_all_records_of_source_file) == 'false' ~ 'FALSE',
-        TRUE ~ datastore_contains_all_records_of_source_file
-    )) %>%
+    # mutate(datastore_contains_all_records_of_source_file = case_when(
+    #     tolower(datastore_active) == 'false' ~ NA_character_,
+    #     tolower(datastore_active) == 'true' & tolower(datastore_contains_all_records_of_source_file) == 'true' ~ 'TRUE',
+    #     tolower(datastore_active) == 'true' & tolower(datastore_contains_all_records_of_source_file) == 'false' ~ 'FALSE',
+    #     TRUE ~ datastore_contains_all_records_of_source_file
+    # )) %>%
     mutate(resource_created = as.character(resource_created),
-           resource_last_update = as.character(resource_last_update)) %>% 
+           resource_data_last_updated = as.character(resource_data_last_updated)) %>% 
     {.}
 
 
@@ -167,7 +172,7 @@ df_resources_format <- df_resources_format %>%
     relocate(dataset_name, 
              .after = resource_name) %>% 
     relocate(dataset_frequency = frequency, 
-             .after = resource_last_update_within) %>% 
+             .after = resource_data_last_updated_within) %>% 
     relocate(program_contact_name, 
              program_contact_email,
              author,
