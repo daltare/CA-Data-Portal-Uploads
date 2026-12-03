@@ -34,7 +34,7 @@ source('1_get-portal-metadata.R')
 ui <- dashboardPage(
     
     ## header ----
-    dashboardHeader(title = 'Open Data Portal Report ‒ CA State Water Resources Control Board', 
+    dashboardHeader(title = 'Open Data Portal Report ‒ California State Water Resources Control Board', 
                     titleWidth = 650),
     
     ## sidebar ----
