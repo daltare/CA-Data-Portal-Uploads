@@ -18,6 +18,10 @@ library(plotly)
 library(scales)
 library(stringr)
 
+library(conflicted)
+conflicts_prefer(dplyr::filter)
+conflicts_prefer(plotly::layout)
+
 
 # get data ----------------------------------------------------------------
 source('1_get-portal-metadata.R')

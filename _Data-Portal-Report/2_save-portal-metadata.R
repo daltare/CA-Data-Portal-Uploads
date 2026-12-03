@@ -10,6 +10,9 @@ library(glue)
 library(sendmailR)
 library(blastula)
 
+library(conflicted)
+conflicts_prefer(dplyr::filter)
+
 
 
 # user inputs -------------------------------------------------------------
